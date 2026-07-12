@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Cut Weekbord">
+<meta name="theme-color" content="#0E1A1D">
+<title>Cut Weekbord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1A1D; --panel:#16262A; --panel2:#1C3034; --line:#2A4348;
+    --text:#E8EDEC; --muted:#829995; --amber:#FF8A3D; --amber-dim:#7a4a26;
+    --green:#35D6A4; --green-dim:#1c5a48;
+    --rest:#5aa0c9;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+  html,body{background:var(--bg);color:var(--text);font-family:'Inter',system-ui,sans-serif;}
+  body{max-width:560px;margin:0 auto;padding:18px 16px 60px;min-height:100vh;}
+  .disp{font-family:'Oswald',sans-serif;text-transform:uppercase;letter-spacing:.04em;}
+
+  /* header */
+  header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px;}
+  .title .eyebrow{font-family:'Oswald';font-size:11px;letter-spacing:.22em;color:var(--amber);text-transform:uppercase;font-weight:600;}
+  .title h1{font-family:'Oswald';font-size:27px;font-weight:700;text-transform:uppercase;letter-spacing:.02em;line-height:1;}
+  .weeklabel{font-size:12px;color:var(--muted);margin-top:3px;}
+
+  /* ring */
+  .ring{position:relative;width:66px;height:66px;flex:0 0 auto;}
+  .ring svg{transform:rotate(-90deg);}
+  .ring .num{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+  .ring .num b{font-family:'Oswald';font-size:20px;font-weight:600;line-height:1;}
+  .ring .num span{font-size:9px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase;}
+
+  /* week strip */
+  .strip{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:16px 0 14px;}
+  .strip button{background:var(--panel);border:1.5px solid var(--line);border-radius:11px;padding:9px 2px 8px;cursor:pointer;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color .15s,background .15s;font-family:inherit;}
+  .strip button .d{font-family:'Oswald';font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;}
+  .strip button.active{border-color:var(--amber);background:var(--panel2);color:var(--text);}
+  .strip button.today .d{color:var(--amber);}
+  .dot{width:9px;height:9px;border-radius:50%;border:1.5px solid var(--line);background:transparent;transition:all .2s;}
+  .dot.part{border-color:var(--amber);background:transparent;box-shadow:inset 0 0 0 2px var(--amber);}
+  .dot.full{border-color:var(--green);background:var(--green);}
+
+  /* day panel */
+  .daycard{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;}
+  .dayhead{padding:15px 16px 13px;border-bottom:1px solid var(--line);display:flex;align-items:baseline;justify-content:space-between;gap:10px;}
+  .dayhead .dn{font-family:'Oswald';font-size:19px;font-weight:600;text-transform:uppercase;letter-spacing:.03em;}
+  .focus{font-family:'Oswald';font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;padding:4px 9px;border-radius:20px;white-space:nowrap;}
+  .focus.train{color:var(--amber);background:rgba(255,138,61,.12);}
+  .focus.rest{color:var(--rest);background:rgba(90,160,201,.12);}
+
+  ul{list-style:none;}
+  .grouphead{font-family:'Oswald';font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:13px 16px 7px;background:rgba(0,0,0,.15);border-bottom:1px solid rgba(42,67,72,.55);}
+  .grouphead.accent{color:var(--green);}
+  .task{display:flex;align-items:center;gap:13px;padding:14px 16px;cursor:pointer;border-bottom:1px solid rgba(42,67,72,.55);transition:background .12s;}
+  .task:last-child{border-bottom:none;}
+  .task:active{background:var(--panel2);}
+  .box{flex:0 0 auto;width:26px;height:26px;border-radius:8px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;transition:all .18s cubic-bezier(.2,.8,.3,1.4);}
+  .box svg{width:15px;height:15px;stroke:var(--bg);stroke-width:3.4;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transform:scale(.4);transition:opacity .15s,transform .18s cubic-bezier(.2,.8,.3,1.4);}
+  .task.done .box{background:var(--green);border-color:var(--green);}
+  .task.done .box svg{opacity:1;transform:scale(1);}
+  .tlabel{flex:1;font-size:15px;line-height:1.25;transition:color .15s;}
+  .tlabel small{display:block;font-size:12px;color:var(--muted);margin-top:2px;}
+  .task.done .tlabel{color:var(--muted);}
+  .task.done .tlabel .main{text-decoration:line-through;text-decoration-color:var(--green-dim);}
+  .tag{font-family:'Oswald';font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-dim);padding:2px 6px;border-radius:5px;flex:0 0 auto;}
+  .tag.key{color:var(--green);border-color:var(--green-dim);}
+
+  /* expandable workout */
+  .task.train{padding-right:8px;}
+  .chev{flex:0 0 auto;width:38px;height:38px;border:none;background:transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;border-radius:9px;transition:background .12s;}
+  .chev:active{background:var(--panel2);}
+  .chev svg{width:20px;height:20px;stroke:var(--amber);stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round;transition:transform .22s ease;}
+  .chev.open svg{transform:rotate(180deg);}
+  .workout{list-style:none;padding:0;background:rgba(0,0,0,.18);border-bottom:1px solid rgba(42,67,72,.55);}
+  .wo-inner{padding:6px 14px 12px;}
+  .exr{padding:11px 2px;border-bottom:1px solid rgba(42,67,72,.4);}
+  .exr:last-of-type{border-bottom:none;}
+  .exr-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;}
+  .exr-name{font-size:14px;line-height:1.3;color:var(--text);}
+  .exr-name b{color:var(--amber);font-weight:600;margin-right:2px;}
+  .exr-meta{flex:0 0 auto;font-family:'Oswald';font-size:13px;font-weight:600;color:var(--text);letter-spacing:.02em;white-space:nowrap;}
+  .exr-meta .rir{display:block;font-size:10px;font-weight:500;color:var(--muted);letter-spacing:.06em;text-align:right;margin-top:1px;}
+  .exr-note{font-size:12px;color:var(--muted);line-height:1.4;margin-top:3px;padding-right:70px;}
+  .wo-foot{margin-top:10px;padding:9px 11px;background:rgba(255,138,61,.08);border:1px solid var(--amber-dim);border-radius:8px;font-size:11.5px;color:var(--amber);line-height:1.4;}
+
+  /* weekly section */
+  h2.sec{font-family:'Oswald';font-size:13px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);margin:26px 4px 11px;}
+  .footerbar{display:flex;gap:10px;margin-top:22px;}
+  .btn{flex:1;font-family:'Oswald';text-transform:uppercase;letter-spacing:.06em;font-size:13px;font-weight:600;padding:12px;border-radius:11px;border:1px solid var(--line);background:var(--panel);color:var(--muted);cursor:pointer;transition:all .15s;}
+  .btn:active{background:var(--panel2);}
+  .btn.warn:active{border-color:var(--amber);color:var(--amber);}
+  .hint{text-align:center;font-size:11px;color:var(--muted);margin-top:16px;line-height:1.5;}
+  .leg{display:inline-flex;align-items:center;gap:6px;}
+  .leg .dot{display:inline-block;vertical-align:middle;margin:0 2px 0 8px;}
+  .leg .dot:first-child{margin-left:0;}
+  .loading{text-align:center;color:var(--muted);padding:60px 0;font-family:'Oswald';letter-spacing:.1em;text-transform:uppercase;font-size:13px;}
+  @media (prefers-reduced-motion: reduce){*{transition:none!important;}}
+</style>
+</head>
+<body>
+<div id="app"><div class="loading">Bord laden…</div></div>
+
+<script>
+const DAYS = [
+  {k:'ma', full:'Maandag',   focus:'Rust',  type:'rest'},
+  {k:'di', full:'Dinsdag',   focus:'Push',  type:'train'},
+  {k:'wo', full:'Woensdag',  focus:'Pull',  type:'train'},
+  {k:'do', full:'Donderdag', focus:'Legs',  type:'train'},
+  {k:'vr', full:'Vrijdag',   focus:'Rust',  type:'rest'},
+  {k:'za', full:'Zaterdag',  focus:'Upper', type:'train'},
+  {k:'zo', full:'Zondag',    focus:'Lower', type:'train'},
+];
+
+// tasks per day type. id must be stable. group drives the section header.
+function tasksFor(day){
+  const t = [
+    {id:'weigh', main:'Ochtendweging',    sub:'Nuchter, na wc, zonder kleren',        group:'kern'},
+    {id:'prot',  main:'Eiwit ~180 g',     sub:'Kwark overdag · avondeten vult aan',   group:'kern'},
+  ];
+  if(day.type==='train'){
+    t.push({id:'train', main:'Training — '+day.focus, sub:'Gewichten vasthouden · techniek eerst · 1–2 RIR', group:'gym'});
+    t.push({id:'cardio',main:'10 min cardio',         sub:'Afsluiter of losse wandeling',                  group:'gym'});
+  }
+  t.push({id:'kcal',  main:'Binnen kcal-doel',  sub:day.type==='train'?'Trainingsdag':'Rustdag', group:'dag'});
+  t.push({id:'walk',  main:'Wandeling',         sub:'10–30 min, rustig tempo',  group:'dag'});
+  t.push({id:'sleep', main:'7–8 uur slaap',     sub:'Op tijd naar bed',         group:'dag'});
+  return t;
+}
+const GROUPS = {
+  kern:{label:'Niet-onderhandelbaar', accent:true},
+  gym: {label:'Gym'},
+  dag: {label:'Dagelijks'},
+};
+
+// Oefeningen per trainingsdag — naslag, geen invulvelden.
+const WORKOUTS = {
+  Push:[
+    {ex:'Machine chest press / neutral-grip dumbbell press', s:'3', r:'8–12', rir:'2', n:'Vervangt zware barbell bench (elleboog). Neutrale grip = minder stress.'},
+    {ex:'Incline dumbbell press', s:'3', r:'10–12', rir:'1–2', n:'Bovenborst. Beperk ROM als schouder zeurt.'},
+    {ex:'Cable fly (borsthoogte)', s:'3', r:'12–15', rir:'1', n:'Rek onderin voelen.'},
+    {ex:'Machine shoulder press', s:'3', r:'8–12', rir:'1–2', n:'Machine = veiliger voor schouder.'},
+    {ex:'Cable lateral raise  + face pull', s:'3', r:'12–20', rir:'1', n:'Breedte-maker. Superset met face pull (3×15–20).'},
+    {ex:'Triceps pushdown (touw)', s:'3', r:'12–15', rir:'1', n:'Elleboogvriendelijk.'},
+    {ex:'Overhead triceps extension', s:'2', r:'12–15', rir:'1', n:'Lange kop triceps. Rustig, niet forceren.'},
+  ],
+  Pull:[
+    {ex:'Lat pulldown / pull-up', s:'3', r:'8–12', rir:'2', n:'Rug-breedte. Volledige rek boven.'},
+    {ex:'Chest-supported row (machine/T-bar)', s:'3', r:'10–12', rir:'1–2', n:'Geen onderrug-belasting, strikte vorm.'},
+    {ex:'Cable row (nauwe grip)', s:'3', r:'10–12', rir:'1', n:'Rug-dikte, midden-rug knijpen.'},
+    {ex:'Face pull', s:'3', r:'15–20', rir:'1', n:'Achterschouder + schoudergezondheid.'},
+    {ex:'Incline dumbbell curl', s:'3', r:'10–12', rir:'1', n:'Rek op de biceps onderin.'},
+    {ex:'Hammer curl', s:'2', r:'12–15', rir:'1', n:'Brachialis + onderarm.'},
+    {ex:'Hanging leg raise / cable crunch', s:'3', r:'10–15', rir:'1', n:'Core met progressie, geen tijdvak-invuller.'},
+  ],
+  Legs:[
+    {ex:'Legpress', s:'3', r:'10–15', rir:'2', n:'Jouw sterke punt. Voeten normaal = quad-nadruk.'},
+    {ex:'Romanian deadlift (RDL)', s:'3', r:'8–12', rir:'2', n:'Hamstring + glute. Rug neutraal, rek voelen.'},
+    {ex:'Leg extension', s:'3', r:'12–15', rir:'1', n:'Quad-isolatie. Knijp bovenaan.'},
+    {ex:'Seated leg curl', s:'3', r:'10–12', rir:'1', n:'Hamstring-isolatie.'},
+    {ex:'Calf press', s:'4', r:'10–15', rir:'1', n:'Kuiten zijn sterk — hou volume hoog, volledige rek.'},
+  ],
+  Upper:[
+    {ex:'Incline dumbbell press', s:'3', r:'10–12', rir:'2', n:'Lichter/meer reps dan dinsdag — aanvullend, geen kopie.'},
+    {ex:'Lat pulldown (brede grip)', s:'3', r:'10–12', rir:'1–2', n:'Breedte-focus, andere hoek dan woensdag.'},
+    {ex:'Cable lateral raise  + rear-delt fly', s:'3', r:'15–20', rir:'1', n:'EXTRA delt-volume → volle, ronde schouders. Superset rear-delt fly.'},
+    {ex:'Chest-supported row', s:'3', r:'10–12', rir:'1', n:'Rug-dikte, 2e wekelijkse prikkel.'},
+    {ex:'Cable curl', s:'3', r:'10–12', rir:'1', n:'Biceps, constante spanning.'},
+    {ex:'Triceps pushdown', s:'3', r:'12–15', rir:'1', n:'Triceps 2e prikkel.'},
+  ],
+  Lower:[
+    {ex:'Romanian deadlift / hip thrust', s:'3', r:'8–12', rir:'2', n:'Glute/hamstring-nadruk (do was quad-nadruk).'},
+    {ex:'Legpress (voeten hoog)', s:'3', r:'10–15', rir:'2', n:'Voeten hoog = meer glute/hamstring.'},
+    {ex:'Seated leg curl', s:'3', r:'12–15', rir:'1', n:'Extra hamstring-volume.'},
+    {ex:'Leg extension', s:'2', r:'15', rir:'1', n:'Beetje quad voor balans.'},
+    {ex:'Calf press', s:'4', r:'12–20', rir:'1', n:'2e kuit-prikkel, hogere reps.'},
+    {ex:'Back extension (hyperextensie)  + core', s:'2–3', r:'12–15', rir:'1', n:'Directe onderrug + glute. Superset met cable crunch/leg raise.'},
+  ],
+};
+
+const WEEKLY = [
+  {id:'w_avg',   main:'Weekgemiddelde noteren', sub:'Gemiddelde van je 7 ochtendwegingen'},
+  {id:'w_photo', main:'Progressiefoto\'s → coach', sub:'2-wekelijks · onbewerkt · zelfde licht/hoek'},
+];
+
+// ---- week id (ISO-week) ----
+function isoWeekId(d){
+  const t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));
+  const day=(t.getUTCDay()+6)%7; t.setUTCDate(t.getUTCDate()-day+3);
+  const first=new Date(Date.UTC(t.getUTCFullYear(),0,4));
+  const wk=1+Math.round(((t-first)/86400000-3+((first.getUTCDay()+6)%7))/7);
+  return t.getUTCFullYear()+'-W'+String(wk).padStart(2,'0');
+}
+function weekRangeLabel(d){
+  const day=(d.getDay()+6)%7;
+  const mon=new Date(d); mon.setDate(d.getDate()-day);
+  const sun=new Date(mon); sun.setDate(mon.getDate()+6);
+  const f=x=>x.toLocaleDateString('nl-NL',{day:'numeric',month:'short'});
+  return f(mon)+' – '+f(sun);
+}
+
+const now=new Date();
+const WEEK=isoWeekId(now);
+const todayIdx=(now.getDay()+6)%7;
+const STORE_KEY='cutboard:'+WEEK;
+
+let state={};       // {taskKey:true}
+let selected=todayIdx;
+let mem={};         // fallback if localStorage is unavailable
+let resetArmed=false;
+let openWorkout=false;  // is the exercise list expanded for the selected day
+
+function load(){
+  try{ state = JSON.parse(localStorage.getItem(STORE_KEY)) || {}; }
+  catch(e){ state = mem; }
+  render();
+}
+function save(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch(e){ mem = state; }
+}
+
+function dayTaskKeys(i){ return tasksFor(DAYS[i]).map(t=>DAYS[i].k+':'+t.id); }
+function dayProgress(i){
+  const keys=dayTaskKeys(i); const done=keys.filter(k=>state[k]).length;
+  return {done,total:keys.length};
+}
+function weekProgress(){
+  let done=0,total=0;
+  DAYS.forEach((_,i)=>{const p=dayProgress(i);done+=p.done;total+=p.total;});
+  WEEKLY.forEach(t=>{total++; if(state['week:'+t.id]) done++;});
+  return {done,total};
+}
+
+function toggle(key){
+  state[key]=!state[key]; if(!state[key]) delete state[key];
+  resetArmed=false;
+  save(); render();
+}
+
+const CHECK='<svg viewBox="0 0 24 24"><polyline points="4 12 10 18 20 6"/></svg>';
+
+function ringSvg(frac){
+  const r=28,c=2*Math.PI*r,off=c*(1-frac);
+  return `<svg width="66" height="66" viewBox="0 0 66 66">
+    <circle cx="33" cy="33" r="${r}" fill="none" stroke="#2A4348" stroke-width="6"/>
+    <circle cx="33" cy="33" r="${r}" fill="none" stroke="${frac>=1?'#35D6A4':'#FF8A3D'}" stroke-width="6"
+      stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${off}" style="transition:stroke-dashoffset .5s ease"/>
+  </svg>`;
+}
+
+function render(){
+  const app=document.getElementById('app');
+  const wp=weekProgress();
+  const wf=wp.total?wp.done/wp.total:0;
+  const day=DAYS[selected];
+  const tasks=tasksFor(day);
+
+  // week strip
+  const strip=DAYS.map((d,i)=>{
+    const p=dayProgress(i);
+    const cls=p.done===0?'':(p.done===p.total?'full':'part');
+    return `<button class="${i===selected?'active':''} ${i===todayIdx?'today':''}" onclick="pick(${i})">
+      <span class="d">${d.k.toUpperCase()}</span><span class="dot ${cls}"></span></button>`;
+  }).join('');
+
+  // day tasks grouped
+  let rows=''; let lastGroup=null;
+  tasks.forEach(t=>{
+    if(t.group!==lastGroup){
+      const g=GROUPS[t.group];
+      rows+=`<li class="grouphead ${g.accent?'accent':''}">${g.label}</li>`;
+      lastGroup=t.group;
+    }
+    const key=day.k+':'+t.id; const done=!!state[key];
+    if(t.id==='train'){
+      rows+=`<li class="task train ${done?'done':''}">
+        <span class="box" onclick="toggle('${key}')">${CHECK}</span>
+        <span class="tlabel" onclick="toggle('${key}')"><span class="main">${t.main}</span><small>${t.sub}</small></span>
+        <button class="chev ${openWorkout?'open':''}" onclick="toggleWorkout()" aria-label="Oefeningen tonen">
+          <svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+        </button>
+      </li>`;
+      if(openWorkout){
+        const list=(WORKOUTS[day.focus]||[]).map((w,idx)=>`
+          <div class="exr">
+            <div class="exr-top">
+              <span class="exr-name"><b>${idx+1}.</b> ${w.ex}</span>
+              <span class="exr-meta">${w.s}×${w.r}<span class="rir">${w.rir} RIR</span></span>
+            </div>
+            <div class="exr-note">${w.n}</div>
+          </div>`).join('');
+        rows+=`<li class="workout"><div class="wo-inner">${list}
+          <div class="wo-foot">1–2 RIR aanhouden · zwaar maar techniek eerst · afsluiten met 10 min cardio</div>
+        </div></li>`;
+      }
+    } else {
+      rows+=`<li class="task ${done?'done':''}" onclick="toggle('${key}')">
+        <span class="box">${CHECK}</span>
+        <span class="tlabel"><span class="main">${t.main}</span>${t.sub?`<small>${t.sub}</small>`:''}</span>
+      </li>`;
+    }
+  });
+
+  // weekly tasks
+  const weekly=WEEKLY.map(t=>{
+    const key='week:'+t.id; const done=!!state[key];
+    return `<li class="task ${done?'done':''}" onclick="toggle('${key}')">
+      <span class="box">${CHECK}</span>
+      <span class="tlabel"><span class="main">${t.main}</span><small>${t.sub}</small></span>
+    </li>`;
+  }).join('');
+
+  app.innerHTML=`
+    <header>
+      <div class="title">
+        <div class="eyebrow">Training &amp; herstel</div>
+        <h1>Weekbord</h1>
+        <div class="weeklabel">${WEEK} · ${weekRangeLabel(now)}</div>
+      </div>
+      <div class="ring">${ringSvg(wf)}<div class="num"><b>${Math.round(wf*100)}%</b><span>week</span></div></div>
+    </header>
+
+    <div class="strip">${strip}</div>
+
+    <div class="daycard">
+      <div class="dayhead">
+        <span class="dn">${day.full}${selected===todayIdx?' · vandaag':''}</span>
+        <span class="focus ${day.type}">${day.type==='train'?day.focus:'Rustdag'}</span>
+      </div>
+      <ul>${rows}</ul>
+    </div>
+
+    <h2 class="sec">Deze week</h2>
+    <div class="daycard"><ul>${weekly}</ul></div>
+
+    <div class="footerbar">
+      <button class="btn warn" id="resetBtn" onclick="resetWeek()">${resetArmed?'Tik nogmaals om te wissen':'Week resetten'}</button>
+    </div>
+    <p class="hint">
+      <span class="leg"><span class="dot part"></span> deels &nbsp; <span class="dot full"></span> dag compleet</span><br>
+      Vinkjes worden bewaard; het bord start elke maandag automatisch leeg.<br>
+      De twee kern-taken (weging + eiwit) zijn je niet-onderhandelbare basis — die haal je élke dag.
+    </p>
+  `;
+}
+
+window.pick=i=>{selected=i;resetArmed=false;openWorkout=false;render();};
+window.toggle=toggle;
+window.toggleWorkout=()=>{openWorkout=!openWorkout;render();};
+let resetTimer=null;
+window.resetWeek=()=>{
+  if(!resetArmed){
+    resetArmed=true; render();
+    clearTimeout(resetTimer);
+    resetTimer=setTimeout(()=>{resetArmed=false;render();},4000); // disarm after 4s
+    return;
+  }
+  resetArmed=false; clearTimeout(resetTimer);
+  state={}; save(); render();
+};
+
+load();
+</script>
+</body>
+</html>
